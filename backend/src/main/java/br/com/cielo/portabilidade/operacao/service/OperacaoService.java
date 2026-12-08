@@ -159,15 +159,20 @@ public class OperacaoService {
             if (envio) {
                 var mensagem = mensagemDe(operacao);
                 var retorno = central.registrar(mensagem, assinatura.assinar(mensagem));
-                if (retorno == null || retorno.protocolo() == null || retorno.protocolo().isBlank()
-                        || !"PENDENTE".equals(retorno.status())) {
+                if (!assinatura.verificarResposta(retorno) || retorno.protocolo().isBlank()
+                        || retorno.status() != PENDENTE) {
                     return registrarFalha(operacao, "Resposta inesperada no envio a Central.");
                 }
                 operacao.registrarProtocolo(retorno.protocolo());
                 registrar(operacao, "ENVIADA_CENTRAL", "Protocolo recebido. Central em estado PENDENTE.",
                     retorno.protocolo());
             } else {
-                var retorno = central.consultar(operacao.getProtocolo());
+                var protocolo = operacao.getProtocolo();
+                var resposta = central.consultar(protocolo, assinatura.assinarConsulta(protocolo));
+                if (!assinatura.verificarResposta(resposta) || !protocolo.equals(resposta.protocolo())) {
+                    return registrarFalha(operacao, "Resposta inesperada na consulta a Central.");
+                }
+                var retorno = resposta.status();
                 if (retorno != PENDENTE && retorno != CONFIRMADA && retorno != REJEITADA) {
                     return registrarFalha(operacao, "Resposta inesperada na consulta a Central.");
                 }

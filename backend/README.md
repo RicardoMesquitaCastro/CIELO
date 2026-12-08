@@ -1,10 +1,10 @@
 # Backend de portabilidade Cielo
 
-Use identificadores e contas fictícios. A aplicação usa Java 21, Spring Boot e o PostgreSQL já configurado no projeto. A suíte usa H2 e roda com `mvnw.cmd clean test` no diretório `backend`.
+Use identificadores e contas fictícios. A aplicação usa Java 21 e Spring Boot. O perfil padrão usa PostgreSQL e o perfil demo usa H2 em memória por padrão. A suíte usa H2 e roda com `.\mvnw.cmd clean test` no diretório `backend`.
 
 ## Integração e estados
 
-A Central Mock roda dentro da aplicação. O envio assina os campos da solicitação e a chave de idempotência com HMAC SHA-256. O valor padrão de `central.mock.hmac-secret` é fictício. No fluxo comum, a Central devolve o protocolo imediatamente e disponibiliza o resultado após quatro segundos.
+A Central Mock roda dentro da aplicação. O envio assina os campos da solicitação e a chave de idempotência com HMAC SHA-256. A consulta assina o protocolo, e o backend verifica as assinaturas das respostas com protocolo e estado. O valor padrão de `central.mock.hmac-secret` é fictício. No fluxo comum, a Central devolve o protocolo imediatamente e disponibiliza o resultado após quatro segundos.
 
 | Valor de `credorCessionario` | Resultado da simulação |
 | --- | --- |
@@ -24,6 +24,8 @@ A Central Mock conserva registros e chaves em memória durante a execução. Ap�
 
 | Método e caminho | Retorno |
 | --- | --- |
+| `POST /api/autorizacoes` | Retorna 201 com a autorização. Repetições para o mesmo beneficiário e convênio retornam o mesmo identificador. |
+| `GET /api/beneficiarios/{beneficiarioId}/agenda` | Agenda do beneficiário autorizado. |
 | `POST /api/operacoes-portabilidade` | Envie o cabeçalho `Idempotency-Key`. Retorna 202 no fluxo aceito e 503 com o identificador local quando a integração está pendente de reenvio ou terminou em falha. Reutilizar a chave com outro conteúdo retorna 409. |
 | `GET /api/operacoes-portabilidade` | Lista as operações da mais recente à mais antiga. |
 | `GET /api/operacoes-portabilidade/{id}` | Estado atual e mensagem para o frontend. |

@@ -1,6 +1,6 @@
 package br.com.cielo.portabilidade.autorizacao.api;
 
-import br.com.cielo.portabilidade.autorizacao.service.AutorizacaoService;
+import br.com.cielo.portabilidade.central.CentralMockService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/autorizacoes")
 public class AutorizacaoController {
 
-    private final AutorizacaoService service;
+    private final CentralMockService central;
 
-    public AutorizacaoController(AutorizacaoService service) {
-        this.service = service;
+    public AutorizacaoController(CentralMockService central) {
+        this.central = central;
     }
 
     @PostMapping
@@ -21,7 +21,7 @@ public class AutorizacaoController {
             @Valid @RequestBody AutorizacaoRequest request) {
 
         return AutorizacaoResponse.from(
-            service.registrar(
+            central.registrarAutorizacao(
                 request.beneficiarioId(),
                 request.convenioId()
             )

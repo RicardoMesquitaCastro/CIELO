@@ -159,6 +159,11 @@ class OperacaoIntegrationTest {
         var respostas = concorrentes(() -> central.registrar(mensagem, hmac),
             () -> central.registrar(mensagem, hmac));
         assertEquals(respostas.getFirst(), respostas.getLast());
+        var resposta = respostas.getFirst();
+        assertTrue(assinatura.verificarResposta(resposta));
+        assertFalse(assinatura.verificarResposta(new br.com.cielo.portabilidade.central.CentralResposta(
+            resposta.protocolo(), StatusOperacao.CONFIRMADA, resposta.assinatura())));
+        exigirStatus(HttpStatus.BAD_REQUEST, () -> central.consultar(resposta.protocolo(), "invalida"));
         var alterada = new CentralSolicitacao(mensagem.beneficiarioId(), mensagem.parcelas(),
             mensagem.credorCessionario(), mensagem.banco(), mensagem.agencia(), "CONTA-OUTRA",
             mensagem.chaveIdempotencia());

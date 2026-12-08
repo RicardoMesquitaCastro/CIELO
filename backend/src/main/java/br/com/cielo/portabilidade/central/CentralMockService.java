@@ -1,5 +1,7 @@
 package br.com.cielo.portabilidade.central;
 
+import br.com.cielo.portabilidade.autorizacao.domain.Autorizacao;
+import br.com.cielo.portabilidade.autorizacao.service.AutorizacaoService;
 import br.com.cielo.portabilidade.operacao.domain.StatusOperacao;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -14,14 +16,20 @@ import java.util.concurrent.ConcurrentHashMap;
 public class CentralMockService {
 
     private final CentralAssinaturaService assinaturaService;
+    private final AutorizacaoService autorizacaoService;
     private final long atrasoMillis;
     private final ConcurrentHashMap<String, Registro> registros = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Registro> protocolos = new ConcurrentHashMap<>();
 
-    public CentralMockService(CentralAssinaturaService assinaturaService,
+    public CentralMockService(CentralAssinaturaService assinaturaService, AutorizacaoService autorizacaoService,
             @Value("${central.mock.atraso-ms:4000}") long atrasoMillis) {
         this.assinaturaService = assinaturaService;
+        this.autorizacaoService = autorizacaoService;
         this.atrasoMillis = atrasoMillis;
+    }
+
+    public Autorizacao registrarAutorizacao(String beneficiarioId, String convenioId) {
+        return autorizacaoService.registrar(beneficiarioId, convenioId);
     }
 
     public CentralResposta registrar(CentralSolicitacao solicitacao, String assinatura) {
@@ -52,10 +60,13 @@ public class CentralMockService {
             throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT,
                 "Tempo de resposta esgotado apos o registro na Central.");
         }
-        return new CentralResposta(registro.protocolo(), "PENDENTE");
+        return assinaturaService.assinarResposta(registro.protocolo(), StatusOperacao.PENDENTE);
     }
 
-    public StatusOperacao consultar(String protocolo) {
+    public CentralResposta consultar(String protocolo, String assinatura) {
+        if (!assinaturaService.verificarConsulta(protocolo, assinatura)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Assinatura HMAC invalida.");
+        }
         var registro = protocolos.get(protocolo);
         if (registro == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocolo nao encontrado na Central.");
@@ -64,12 +75,12 @@ public class CentralMockService {
             return null;
         }
         if (Instant.now().isBefore(registro.resultadoDisponivelEm())) {
-            return StatusOperacao.PENDENTE;
+            return assinaturaService.assinarResposta(protocolo, StatusOperacao.PENDENTE);
         }
         if (simula(registro.solicitacao(), "SIMULAR_REJEICAO")) {
-            return StatusOperacao.REJEITADA;
+            return assinaturaService.assinarResposta(protocolo, StatusOperacao.REJEITADA);
         }
-        return StatusOperacao.CONFIRMADA;
+        return assinaturaService.assinarResposta(protocolo, StatusOperacao.CONFIRMADA);
     }
 
     private boolean simula(CentralSolicitacao solicitacao, String cenario) {

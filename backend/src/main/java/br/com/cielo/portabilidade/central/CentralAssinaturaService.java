@@ -1,5 +1,7 @@
 package br.com.cielo.portabilidade.central;
 
+import br.com.cielo.portabilidade.operacao.domain.StatusOperacao;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -18,17 +20,41 @@ public class CentralAssinaturaService {
     private String segredo;
 
     public String assinar(CentralSolicitacao solicitacao) {
-        try {
-            String conteudo = Stream.of(
-                solicitacao.chaveIdempotencia(),
-                solicitacao.beneficiarioId(),
-                solicitacao.credorCessionario(),
-                solicitacao.banco(),
-                solicitacao.agencia(),
-                solicitacao.conta()
-            ).map(this::campo).collect(Collectors.joining())
-                + solicitacao.parcelas().stream().map(this::campo).collect(Collectors.joining());
+        String conteudo = Stream.of(
+            solicitacao.chaveIdempotencia(),
+            solicitacao.beneficiarioId(),
+            solicitacao.credorCessionario(),
+            solicitacao.banco(),
+            solicitacao.agencia(),
+            solicitacao.conta()
+        ).map(this::campo).collect(Collectors.joining())
+            + solicitacao.parcelas().stream().map(this::campo).collect(Collectors.joining());
+        return calcularMac(conteudo);
+    }
 
+    public String assinarConsulta(String protocolo) {
+        return calcularMac("consulta:" + campo(protocolo));
+    }
+
+    public boolean verificarConsulta(String protocolo, String assinatura) {
+        return iguais(assinarConsulta(protocolo), assinatura);
+    }
+
+    public CentralResposta assinarResposta(String protocolo, StatusOperacao status) {
+        return new CentralResposta(protocolo, status, macResposta(protocolo, status));
+    }
+
+    public boolean verificarResposta(CentralResposta resposta) {
+        return resposta != null && resposta.protocolo() != null && resposta.status() != null
+            && iguais(macResposta(resposta.protocolo(), resposta.status()), resposta.assinatura());
+    }
+
+    private String macResposta(String protocolo, StatusOperacao status) {
+        return calcularMac("resposta:" + campo(protocolo) + campo(status.name()));
+    }
+
+    private String calcularMac(String conteudo) {
+        try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(
                 segredo.getBytes(StandardCharsets.UTF_8),
@@ -53,12 +79,15 @@ public class CentralAssinaturaService {
     public boolean verificar(
             CentralSolicitacao solicitacao,
             String assinatura) {
+        return iguais(assinar(solicitacao), assinatura);
+    }
+
+    private boolean iguais(String esperada, String assinatura) {
 
         if (assinatura == null) {
             return false;
         }
 
-        String esperada = assinar(solicitacao);
 
         return MessageDigest.isEqual(
             esperada.getBytes(StandardCharsets.US_ASCII),

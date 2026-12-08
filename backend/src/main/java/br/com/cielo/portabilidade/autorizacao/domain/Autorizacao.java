@@ -1,6 +1,7 @@
 package br.com.cielo.portabilidade.autorizacao.domain;
 
 import jakarta.persistence.*;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -9,7 +10,6 @@ import java.util.UUID;
 public class Autorizacao {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(nullable = false, length = 100)
@@ -27,6 +27,8 @@ public class Autorizacao {
     protected Autorizacao() {}
 
     public Autorizacao(String beneficiarioId, String convenioId) {
+        String par = beneficiarioId.length() + ":" + beneficiarioId + convenioId;
+        this.id = UUID.nameUUIDFromBytes(par.getBytes(StandardCharsets.UTF_8));
         this.beneficiarioId = beneficiarioId;
         this.convenioId = convenioId;
         this.status = "AUTORIZADA";
