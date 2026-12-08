@@ -75,14 +75,21 @@ class AgendaControllerIntegrationTest {
             new ParcelaDesconto(
                 "P-002", "BEN-001", "CONV-001",
                 new BigDecimal("250.00"),
-                LocalDate.of(2027, 2, 10),
+                LocalDate.now().plusDays(20),
                 "ABERTA"
             ),
 
             new ParcelaDesconto(
                 "P-001", "BEN-001", "CONV-001",
                 new BigDecimal("150.00"),
-                LocalDate.of(2027, 1, 10),
+                LocalDate.now().plusDays(10),
+                "ABERTA"
+            ),
+
+            new ParcelaDesconto(
+                "P-003", "BEN-001", "CONV-SEM-AUTORIZACAO",
+                new BigDecimal("100.00"),
+                LocalDate.now().plusDays(30),
                 "ABERTA"
             ),
 
@@ -121,6 +128,8 @@ class AgendaControllerIntegrationTest {
         );
 
         assertTrue(body.contains("150.00"));
+        assertTrue(body.matches("(?s).*\"parcelaId\"\\s*:\\s*\"P-002\"[^}]*\"elegivel\"\\s*:\\s*true.*"));
+        assertTrue(body.matches("(?s).*\"parcelaId\"\\s*:\\s*\"P-003\"[^}]*\"elegivel\"\\s*:\\s*false.*"));
         assertTrue(body.contains("250.00"));
     }
 }

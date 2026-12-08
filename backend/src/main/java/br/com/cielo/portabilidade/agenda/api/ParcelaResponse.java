@@ -9,15 +9,17 @@ public record ParcelaResponse(
     String convenioId,
     BigDecimal valor,
     LocalDate dataDesconto,
-    String status
+    String status,
+    boolean elegivel
 ) {
-    public static ParcelaResponse from(ParcelaDesconto parcela) {
+    public static ParcelaResponse from(ParcelaDesconto parcela, boolean elegivel) {
         return new ParcelaResponse(
             parcela.getParcelaId(),
             parcela.getConvenioId(),
             parcela.getValor(),
             parcela.getDataDesconto(),
-            parcela.getStatus()
+            parcela.getStatus(),
+            elegivel
         );
     }
 }

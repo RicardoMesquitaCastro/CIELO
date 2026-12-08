@@ -57,12 +57,16 @@ class OperacaoIntegrationTest {
         var antes = parcela(pedido);
         var inicial = service.solicitar(pedido, chave()).operacao();
         assertEquals(PENDENTE, inicial.status());
+        assertNull(inicial.contaRecebimento());
         assertNotNull(inicial.protocolo());
         var pendente = parcela(pedido);
         assertEquals(antes.getContaRecebimento(), pendente.getContaRecebimento());
         assertEquals("ABERTA", pendente.getStatus());
 
-        aguardar(inicial.operacaoId(), CONFIRMADA);
+        var confirmada = aguardar(inicial.operacaoId(), CONFIRMADA);
+        assertEquals(new OperacaoResponse.ContaEfetivada(
+            pedido.contaRecebimento().banco(), pedido.contaRecebimento().agencia(),
+            pedido.contaRecebimento().conta()), confirmada.contaRecebimento());
         var depois = parcela(pedido);
         assertEquals("PORTADA", depois.getStatus());
         assertEquals(pedido.contaRecebimento().banco(), depois.getBancoRecebimento());
@@ -83,7 +87,7 @@ class OperacaoIntegrationTest {
         var pedido = pedido("SIMULAR_REJEICAO");
         var inicial = service.solicitar(pedido, chave()).operacao();
         exigirStatus(HttpStatus.CONFLICT, () -> service.solicitar(pedido, chave()));
-        aguardar(inicial.operacaoId(), REJEITADA);
+        assertNull(aguardar(inicial.operacaoId(), REJEITADA).contaRecebimento());
         assertNull(parcela(pedido).getContaRecebimento());
         assertEquals("ABERTA", parcela(pedido).getStatus());
         assertNotEquals(inicial.operacaoId(), service.solicitar(pedido, chave()).operacao().operacaoId());

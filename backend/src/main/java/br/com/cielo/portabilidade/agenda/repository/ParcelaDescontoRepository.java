@@ -11,6 +11,8 @@ import java.util.UUID;
 public interface ParcelaDescontoRepository
         extends JpaRepository<ParcelaDesconto, UUID> {
 
+    boolean existsByParcelaId(String parcelaId);
+
     List<ParcelaDesconto> findByBeneficiarioIdOrderByDataDescontoAsc(
         String beneficiarioId
     );

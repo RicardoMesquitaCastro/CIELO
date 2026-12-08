@@ -15,7 +15,8 @@ public record OperacaoResponse(
     StatusOperacao status,
     Instant solicitadaEm,
     Instant atualizadaEm,
-    String mensagem
+    String mensagem,
+    ContaEfetivada contaRecebimento
 ) {
     public static OperacaoResponse from(
             OperacaoPortabilidade operacao,
@@ -29,7 +30,12 @@ public record OperacaoResponse(
             operacao.getStatus(),
             operacao.getSolicitadaEm(),
             operacao.getAtualizadaEm(),
-            mensagem
+            mensagem,
+            operacao.getStatus() == StatusOperacao.CONFIRMADA
+                ? new ContaEfetivada(operacao.getBanco(), operacao.getAgencia(), operacao.getConta())
+                : null
         );
     }
+
+    public record ContaEfetivada(String banco, String agencia, String conta) {}
 }
