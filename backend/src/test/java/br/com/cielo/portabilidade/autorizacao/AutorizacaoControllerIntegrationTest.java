@@ -76,6 +76,27 @@ class AutorizacaoControllerIntegrationTest {
     }
 
     @Test
+    void repeticoesSimultaneasDoOptInRetornamUmaUnicaAutorizacao() throws Exception {
+        var request = HttpRequest.newBuilder()
+            .uri(URI.create("http://localhost:" + port + "/api/autorizacoes"))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("""
+                {"beneficiarioId":"BEN-001","convenioId":"CONV-001"}
+                """))
+            .build();
+        var primeira = client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        var segunda = client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        var repeticao = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(201, primeira.get().statusCode());
+        assertEquals(201, segunda.get().statusCode());
+        assertEquals(201, repeticao.statusCode());
+        assertEquals(primeira.get().body(), segunda.get().body());
+        assertEquals(primeira.get().body(), repeticao.body());
+        assertEquals(1, repository.count());
+    }
+
+    @Test
     void deveRejeitarBeneficiarioVazio() throws Exception {
 
         String json = """
