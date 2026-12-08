@@ -8,5 +8,10 @@ public record CentralSolicitacao(
     String credorCessionario,
     String banco,
     String agencia,
-    String conta
-) {}
+    String conta,
+    String chaveIdempotencia
+) {
+    public CentralSolicitacao {
+        parcelas = parcelas.stream().sorted().toList();
+    }
+}

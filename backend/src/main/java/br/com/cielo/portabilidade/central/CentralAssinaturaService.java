@@ -8,6 +8,8 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class CentralAssinaturaService {
@@ -17,15 +19,15 @@ public class CentralAssinaturaService {
 
     public String assinar(CentralSolicitacao solicitacao) {
         try {
-            String conteudo = String.join("|",
+            String conteudo = Stream.of(
+                solicitacao.chaveIdempotencia(),
                 solicitacao.beneficiarioId(),
-                solicitacao.parcelas().stream().sorted()
-                    .collect(java.util.stream.Collectors.joining(",")),
                 solicitacao.credorCessionario(),
                 solicitacao.banco(),
                 solicitacao.agencia(),
                 solicitacao.conta()
-            );
+            ).map(this::campo).collect(Collectors.joining())
+                + solicitacao.parcelas().stream().map(this::campo).collect(Collectors.joining());
 
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(
@@ -42,6 +44,10 @@ public class CentralAssinaturaService {
                 "Falha ao gerar assinatura da mensagem.", e
             );
         }
+    }
+
+    private String campo(String valor) {
+        return valor.length() + ":" + valor;
     }
 
     public boolean verificar(

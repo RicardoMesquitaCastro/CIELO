@@ -36,6 +36,15 @@ public class ParcelaDesconto {
     @Column(nullable = false, length = 30)
     private String status;
 
+    @Column(length = 100)
+    private String bancoRecebimento;
+
+    @Column(length = 30)
+    private String agenciaRecebimento;
+
+    @Column(length = 30)
+    private String contaRecebimento;
+
     protected ParcelaDesconto() {}
 
     public ParcelaDesconto(
@@ -60,4 +69,14 @@ public class ParcelaDesconto {
     public BigDecimal getValor() { return valor; }
     public LocalDate getDataDesconto() { return dataDesconto; }
     public String getStatus() { return status; }
+    public String getBancoRecebimento() { return bancoRecebimento; }
+    public String getAgenciaRecebimento() { return agenciaRecebimento; }
+    public String getContaRecebimento() { return contaRecebimento; }
+
+    public void confirmarPortabilidade(String banco, String agencia, String conta) {
+        this.bancoRecebimento = banco;
+        this.agenciaRecebimento = agencia;
+        this.contaRecebimento = conta;
+        this.status = "PORTADA";
+    }
 }

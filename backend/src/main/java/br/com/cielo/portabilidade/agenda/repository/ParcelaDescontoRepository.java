@@ -1,7 +1,9 @@
 package br.com.cielo.portabilidade.agenda.repository;
 
 import br.com.cielo.portabilidade.agenda.domain.ParcelaDesconto;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 import java.util.List;
 import java.util.UUID;
@@ -13,7 +15,8 @@ public interface ParcelaDescontoRepository
         String beneficiarioId
     );
 
-    List<ParcelaDesconto> findByBeneficiarioIdAndParcelaIdIn(
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<ParcelaDesconto> findByBeneficiarioIdAndParcelaIdInOrderByParcelaId(
         String beneficiarioId,
         List<String> parcelaIds
     );

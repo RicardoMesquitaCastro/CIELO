@@ -1,10 +1,12 @@
 package br.com.cielo.portabilidade.operacao.domain;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Immutable;
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
+@Immutable
 @Table(name = "eventos_operacao")
 public class EventoOperacao {
 

@@ -51,7 +51,7 @@ public class OperacaoPortabilidade {
     @Column(nullable = false, length = 20)
     private StatusOperacao status;
 
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection
     @CollectionTable(
         name = "operacao_parcelas",
         joinColumns = @JoinColumn(name = "operacao_id")
@@ -64,6 +64,10 @@ public class OperacaoPortabilidade {
 
     @Column(nullable = false)
     private Instant atualizadaEm;
+
+    private Instant proximaTentativaEm;
+
+    private Integer falhasConsecutivas;
 
     protected OperacaoPortabilidade() {}
 
@@ -89,14 +93,33 @@ public class OperacaoPortabilidade {
     }
 
     public void registrarProtocolo(String protocolo) {
+        if (status != StatusOperacao.PENDENTE || this.protocolo != null) {
+            throw new IllegalStateException("A operacao nao pode receber outro protocolo.");
+        }
         this.protocolo = protocolo;
         this.atualizadaEm = Instant.now();
     }
 
     public void atualizarStatus(StatusOperacao status) {
+        if (this.status != StatusOperacao.PENDENTE || status == StatusOperacao.PENDENTE) {
+            throw new IllegalStateException("Transicao de estado invalida.");
+        }
         this.status = status;
+        this.proximaTentativaEm = null;
         this.atualizadaEm = Instant.now();
     }
+
+    public void agendar(Instant quando, int falhas) {
+        if (status != StatusOperacao.PENDENTE) {
+            throw new IllegalStateException("Somente operacoes pendentes podem ser agendadas.");
+        }
+        this.proximaTentativaEm = quando;
+        this.falhasConsecutivas = falhas;
+        this.atualizadaEm = Instant.now();
+    }
+
+    public Instant getProximaTentativaEm() { return proximaTentativaEm; }
+    public int getFalhasConsecutivas() { return falhasConsecutivas == null ? 0 : falhasConsecutivas; }
 
     public UUID getId() { return id; }
     public String getBeneficiarioId() { return beneficiarioId; }

@@ -1,90 +1,80 @@
 package br.com.cielo.portabilidade.central;
 
 import br.com.cielo.portabilidade.operacao.domain.StatusOperacao;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class CentralMockService {
 
     private final CentralAssinaturaService assinaturaService;
+    private final long atrasoMillis;
+    private final ConcurrentHashMap<String, Registro> registros = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Registro> protocolos = new ConcurrentHashMap<>();
 
-    private final ConcurrentHashMap<String, StatusOperacao> operacoes =
-        new ConcurrentHashMap<>();
-
-    private final ScheduledExecutorService executor =
-        Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread thread = new Thread(r, "central-mock");
-            thread.setDaemon(true);
-            return thread;
-        });
-
-    public CentralMockService(
-            CentralAssinaturaService assinaturaService) {
+    public CentralMockService(CentralAssinaturaService assinaturaService,
+            @Value("${central.mock.atraso-ms:4000}") long atrasoMillis) {
         this.assinaturaService = assinaturaService;
+        this.atrasoMillis = atrasoMillis;
     }
 
-    public CentralResposta registrar(
-            CentralSolicitacao solicitacao,
-            String assinatura) {
-
+    public CentralResposta registrar(CentralSolicitacao solicitacao, String assinatura) {
         if (!assinaturaService.verificar(solicitacao, assinatura)) {
-            throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Assinatura HMAC invalida."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Assinatura HMAC invalida.");
         }
 
-        if ("SIMULAR_FALHA".equalsIgnoreCase(
-                solicitacao.credorCessionario())) {
-            throw new ResponseStatusException(
-                HttpStatus.SERVICE_UNAVAILABLE,
-                "Central temporariamente indisponivel."
-            );
+        var novo = new Registro(solicitacao, UUID.randomUUID().toString(),
+            Instant.now().plusMillis(atrasoMillis));
+
+        var registro = registros.compute(solicitacao.chaveIdempotencia(), (chave, anterior) -> {
+            if (anterior != null) {
+                if (!anterior.solicitacao().equals(solicitacao)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Chave de idempotencia da Central ja utilizada com outro conteudo.");
+                }
+                return anterior;
+            }
+            if (simula(solicitacao, "SIMULAR_FALHA") || simula(solicitacao, "SIMULAR_INDISPONIBILIDADE")) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Central temporariamente indisponivel.");
+            }
+            protocolos.put(novo.protocolo(), novo);
+            return novo;
+        });
+
+        if (registro == novo && simula(solicitacao, "SIMULAR_TIMEOUT")) {
+            throw new ResponseStatusException(HttpStatus.GATEWAY_TIMEOUT,
+                "Tempo de resposta esgotado apos o registro na Central.");
         }
-
-        String protocolo = UUID.randomUUID().toString();
-
-        operacoes.put(protocolo, StatusOperacao.PENDENTE);
-
-        StatusOperacao resultado =
-            "SIMULAR_REJEICAO".equalsIgnoreCase(
-                solicitacao.credorCessionario()
-            )
-            ? StatusOperacao.REJEITADA
-            : StatusOperacao.CONFIRMADA;
-
-        executor.schedule(
-            () -> operacoes.replace(
-                protocolo,
-                StatusOperacao.PENDENTE,
-                resultado
-            ),
-            4,
-            TimeUnit.SECONDS
-        );
-
-        return new CentralResposta(protocolo, "PENDENTE");
+        return new CentralResposta(registro.protocolo(), "PENDENTE");
     }
 
     public StatusOperacao consultar(String protocolo) {
-
-        StatusOperacao status = operacoes.get(protocolo);
-
-        if (status == null) {
-            throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND,
-                "Protocolo nao encontrado na Central."
-            );
+        var registro = protocolos.get(protocolo);
+        if (registro == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocolo nao encontrado na Central.");
         }
-
-        return status;
+        if (simula(registro.solicitacao(), "SIMULAR_RESPOSTA_INESPERADA")) {
+            return null;
+        }
+        if (Instant.now().isBefore(registro.resultadoDisponivelEm())) {
+            return StatusOperacao.PENDENTE;
+        }
+        if (simula(registro.solicitacao(), "SIMULAR_REJEICAO")) {
+            return StatusOperacao.REJEITADA;
+        }
+        return StatusOperacao.CONFIRMADA;
     }
+
+    private boolean simula(CentralSolicitacao solicitacao, String cenario) {
+        return cenario.equalsIgnoreCase(solicitacao.credorCessionario());
+    }
+
+    private record Registro(CentralSolicitacao solicitacao, String protocolo, Instant resultadoDisponivelEm) {}
 }

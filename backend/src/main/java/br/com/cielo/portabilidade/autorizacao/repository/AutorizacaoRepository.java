@@ -11,4 +11,8 @@ public interface AutorizacaoRepository
         String beneficiarioId,
         String status
     );
+
+    boolean existsByBeneficiarioIdAndConvenioIdAndStatus(
+        String beneficiarioId, String convenioId, String status
+    );
 }
