@@ -334,3 +334,7 @@ RELATÓRIO FINAL
 - Estado do Git.
 - Tempo decorrido.
 ````
+
+## Verificação antes de publicar
+
+Consulte o [procedimento de verificação local](docs/PUBLICATION_CHECK.md) antes de preparar commits ou publicar uma versão.

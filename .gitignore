@@ -14,3 +14,9 @@ coverage/
 .vscode/
 
 /backend/pom.xml.backup
+
+/AUDITORIA_EXPOSICAO/
+private_reports/
+internal_artifacts/
+!.env.sample
+!.env.template
