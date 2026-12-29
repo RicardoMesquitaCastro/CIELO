@@ -34,7 +34,7 @@ export function chavePara(pedido: Solicitacao, armazenamento: Pick<Storage, 'get
     pedido.beneficiarioId, [...pedido.parcelas].sort(), pedido.credorCessionario,
     pedido.contaRecebimento.banco, pedido.contaRecebimento.agencia, pedido.contaRecebimento.conta,
   ])
-  const item = `cielo:portabilidade:${identificador}`
+  const item = `portfolio:portabilidade:${identificador}`
   const existente = armazenamento.getItem(item)
   if (existente) return existente
   const chave = gerarChave()

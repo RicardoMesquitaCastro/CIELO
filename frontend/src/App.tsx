@@ -161,8 +161,8 @@ function App() {
       <a className="skip" href="#conteudo">Ir para o conteúdo</a>
       <header className="topo">
         <div className="wrap top-inner">
-          <a className="marca" href="#conteudo" aria-label="Cielo, início">
-            <span className="marca-sinal" aria-hidden="true" />cielo<span className="marca-ponto">.</span>
+          <a className="marca" href="#conteudo" aria-label="FullStack Portabilidade, início">
+            Portabilidade
           </a>
           <nav aria-label="Navegação principal">
             <a href="#agenda">Agenda</a><a href="#operacoes">Operações</a>
@@ -311,7 +311,7 @@ function App() {
           </div>
         </section>
       </main>
-      <footer className="wrap rodape"><span>Cielo · Desafio de portabilidade</span><span>Dados exclusivamente fictícios</span></footer>
+      <footer className="wrap rodape"><span>FullStack · Portabilidade</span><span>Dados exclusivamente fictícios</span></footer>
     </>
   )
 }

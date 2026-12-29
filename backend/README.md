@@ -1,4 +1,4 @@
-# Backend de portabilidade Cielo
+# Backend de portabilidade
 
 Use identificadores e contas fictícios. A aplicação usa Java 21 e Spring Boot. O perfil padrão usa PostgreSQL e o perfil demo usa H2 em memória por padrão. A suíte usa H2 e roda com `.\mvnw.cmd clean test` no diretório `backend`.
 

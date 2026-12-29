@@ -1,10 +1,10 @@
-# Desafio Cielo | Portabilidade de descontos — Full Stack
+# FullStack | Portabilidade de descontos — Full Stack
 
 Projeto de portfólio de **Ricardo Mesquita Castro** · React + TypeScript · Java 21 + Spring Boot · PostgreSQL / H2
 
 Implementei uma aplicação full stack para simular a portabilidade de descontos futuros, do registro da autorização até a confirmação assíncrona e a auditoria da operação. O objetivo é demonstrar integração entre frontend, backend e persistência, com tratamento explícito de falhas e prevenção de duplicidade.
 
-> **Demonstração educacional:** todos os dados e serviços financeiros são fictícios. Este é um projeto de desafio técnico, não um serviço oficial da Cielo nem uma integração financeira em produção.
+> **Demonstração educacional:** todos os dados e serviços financeiros são fictícios. Este é um projeto de desafio técnico, sem vínculo com instituições financeiras nem uma integração financeira em produção.
 
 ## Veja o projeto em dois minutos
 
@@ -16,7 +16,7 @@ Implementei uma aplicação full stack para simular a portabilidade de descontos
 | Rastreabilidade | Protocolo, histórico de eventos e estado da operação |
 | Requisitos do PP04 | 26/28 itens comprovados na avaliação histórica; os dois restantes tratavam de publicação e envio externo |
 
-**[Abrir o HTML de demonstração offline](Cielo_Portabilidade_Demo_Offline.html)** · **[Matriz de requisitos e testes](docs/testing/PP04.md)** · **[Documentação da API](backend/README.md)**
+**[Abrir o HTML de demonstração offline](Portabilidade_Demo_Offline.html)** · **[Matriz de requisitos e testes](docs/testing/PP04.md)** · **[Documentação da API](backend/README.md)**
 
 Para experimentar a demonstração, baixe o HTML pelo botão de download do GitHub e abra-o no seu navegador. Ela simula a interação de forma local, sem executar Java, PostgreSQL ou a API real do projeto. Para executar a aplicação full stack, siga as instruções abaixo.
 
@@ -123,7 +123,7 @@ Checkpoint inicial: 1a02b48
 
 OBJETIVO
 
-Concluir os requisitos obrigatórios do backend do desafio de portabilidade Cielo, aproveitando a implementação existente.
+Concluir os requisitos obrigatórios do backend do desafio de portabilidade, aproveitando a implementação existente.
 
 1. CENTRAL MOCK
 - Preservar HMAC SHA-256.
@@ -215,7 +215,7 @@ Checkpoint: 07caec40b5dbde8bd7e6c9863fc87d013f6740ab
 
 OBJETIVO
 
-Implementar o frontend completo do desafio Cielo utilizando React e TypeScript, integrado ao backend existente.
+Implementar o frontend completo do desafio técnico de portabilidade utilizando React e TypeScript, integrado ao backend existente.
 
 1. VERIFICAÇÃO INICIAL
 
@@ -320,7 +320,7 @@ Checkpoint: 8c4ce86af2076600a20658018f6740c74b661eea
 
 OBJETIVO
 
-Validar a entrega completa do desafio Cielo, sem ampliar o escopo.
+Validar a entrega completa do desafio técnico de portabilidade, sem ampliar o escopo.
 
 1. CONFORMIDADE
 
