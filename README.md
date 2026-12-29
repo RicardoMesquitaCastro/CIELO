@@ -1,6 +1,58 @@
-# Desafio Cielo · Portabilidade de descontos
+# Desafio Cielo | Portabilidade de descontos — Full Stack
 
-Implementei um fluxo de portabilidade de descontos com React e TypeScript no frontend e Java 21 e Spring Boot no backend. Na aplicação, registro a autorização por convênio, consulto a agenda, seleciono parcelas futuras elegíveis e informo uma conta fictícia de destino. Acompanho cada operação pelo estado, pelo protocolo e pelo histórico. A conta efetivada aparece após a confirmação.
+Projeto de portfólio de **Ricardo Mesquita Castro** · React + TypeScript · Java 21 + Spring Boot · PostgreSQL / H2
+
+Implementei uma aplicação full stack para simular a portabilidade de descontos futuros, do registro da autorização até a confirmação assíncrona e a auditoria da operação. O objetivo é demonstrar integração entre frontend, backend e persistência, com tratamento explícito de falhas e prevenção de duplicidade.
+
+> **Demonstração educacional:** todos os dados e serviços financeiros são fictícios. Este é um projeto de desafio técnico, não um serviço oficial da Cielo nem uma integração financeira em produção.
+
+## Veja o projeto em dois minutos
+
+| Evidência | Resultado registrado |
+| --- | --- |
+| Testes automatizados | **24 aprovados** (17 backend + 7 frontend) |
+| Cenários integrados | **5**: confirmação, rejeição, timeout, indisponibilidade e resposta inesperada |
+| Build e análise estática | Build TypeScript/Vite e lint concluídos com sucesso |
+| Rastreabilidade | Protocolo, histórico de eventos e estado da operação |
+| Requisitos do PP04 | 26/28 itens comprovados na avaliação histórica; os dois restantes tratavam de publicação e envio externo |
+
+**[Abrir o HTML de demonstração offline](Cielo_Portabilidade_Demo_Offline.html)** · **[Matriz de requisitos e testes](docs/testing/PP04.md)** · **[Documentação da API](backend/README.md)**
+
+Para experimentar a demonstração, baixe o HTML pelo botão de download do GitHub e abra-o no seu navegador. Ela simula a interação de forma local, sem executar Java, PostgreSQL ou a API real do projeto. Para executar a aplicação full stack, siga as instruções abaixo.
+
+## O que demonstro tecnicamente
+
+| Competência | Aplicação neste projeto |
+| --- | --- |
+| Frontend | React, TypeScript, componentes responsivos, validação, cliente HTTP e atualização periódica de operações |
+| Backend | Java 21, Spring Boot, REST, Bean Validation, JPA/Hibernate, processamento assíncrono |
+| Dados | PostgreSQL no perfil padrão; H2 em memória no demo e nos testes; transações e restrições de unicidade |
+| Resiliência | Idempotência, controle de concorrência, reenvio com backoff e distinção entre falha de integração e rejeição de negócio |
+| Integridade | HMAC SHA-256 na integração simulada; atualização da conta somente após confirmação |
+| Qualidade | JUnit, Spring Boot Test, Node Test Runner, Oxlint, matriz de conformidade e documentação reproduzível |
+
+## Arquitetura e fluxo
+
+```mermaid
+flowchart LR
+    U["Usuário"] --> F["React + TypeScript"]
+    F -->|"HTTP / JSON"| A["API Spring Boot"]
+    A --> D[("JPA / H2 ou PostgreSQL")]
+    A --> C["Central Mock interna"]
+    C -->|"Protocolo e resultado assíncrono"| A
+    A -->|"Estado e histórico"| F
+```
+
+1. Registro a autorização do beneficiário por convênio e consulto sua agenda.
+2. Seleciono parcelas elegíveis e informo uma conta de destino fictícia.
+3. O backend valida e reserva as parcelas, registra a operação e aciona a Central Mock.
+4. O protocolo permite acompanhar a confirmação, a rejeição ou as falhas; a mesma chave de idempotência evita duplicidade.
+5. A conta de destino é efetivada somente quando a confirmação é persistida; o histórico acompanha as etapas.
+
+### Evidências e limites
+
+Os resultados acima são os registros históricos do PP04; não são medições de produção ou uma nova execução dos testes. A Central Mock é interna e mantém os protocolos em memória; os testes usaram H2, não PostgreSQL. Não realizei integração com serviços financeiros reais.
+
 
 ## Como executo
 
@@ -54,6 +106,9 @@ No checkpoint PP03, registrei as seguintes verificações.
 ## Evidências de desenvolvimento assistido por IA
 
 Usei o ChatGPT e o Codex como ferramentas de IA. Orientei o trabalho com prompts que registram o checkpoint, os critérios e as restrições de cada etapa. Usei o Codex para inspecionar a base, implementar o fluxo, escrever testes e executar as verificações. Transcrevo os prompts PP02, PP03 e PP04 abaixo.
+
+<details>
+<summary>Consultar prompts completos PP02, PP03 e PP04</summary>
 
 ### Prompt PP02
 
@@ -334,6 +389,8 @@ RELATÓRIO FINAL
 - Estado do Git.
 - Tempo decorrido.
 ````
+
+</details>
 
 ## Verificação antes de publicar
 
